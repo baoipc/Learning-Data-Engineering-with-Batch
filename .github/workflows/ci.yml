@@ -1,0 +1,96 @@
+name: CI - Lint, Unit Tests & Schema Compatibility Check
+
+# Chay tu dong moi khi push hoac mo Pull Request vao nhanh main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ------------------------------------------------------------
+  # Job 1: Kiem tra code style co bui khong (khong can Kafka)
+  # ------------------------------------------------------------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cai flake8
+        run: pip install flake8
+
+      - name: Chay lint (khong fail build, chi canh bao)
+        run: |
+          flake8 producer/*.py spark_jobs/*.py serialization/*.py \
+            --max-line-length=100 --exit-zero
+
+  # ------------------------------------------------------------
+  # Job 2: Chay toan bo unit test (tests/) -- KHONG can Kafka/Spark/Docker,
+  # vi cac test moi (sink, ml, api) chi dung CSV/SQLite gia lap va
+  # FastAPI TestClient. Day la job truoc day BI THIEU: co viet test nhung
+  # khong co gi chay/gate no trong CI.
+  # ------------------------------------------------------------
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cai dependency cho test suite
+        run: pip install -r tests/requirements.txt
+
+      - name: Chay pytest (fail build neu co test loi)
+        run: cd tests && pytest -v
+
+  # ------------------------------------------------------------
+  # Job 3: Dung Kafka + Schema Registry THAT trong CI (docker compose),
+  # sau do chay test dang ky schema + kiem tra compatibility.
+  # Day la "integration test" thuc su, khong phai mock.
+  # ------------------------------------------------------------
+  schema-compatibility-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Khoi dong Kafka + Schema Registry
+        run: docker compose up -d kafka schema-registry
+
+      - name: Doi Schema Registry san sang
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8081/subjects > /dev/null; then
+              echo "Schema Registry da san sang"
+              exit 0
+            fi
+            echo "Cho Schema Registry... ($i/30)"
+            sleep 5
+          done
+          echo "!! Schema Registry khong san sang sau 150s"
+          docker compose logs schema-registry
+          exit 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cai dependency
+        run: pip install -r serialization/requirements.txt
+
+      - name: Chay test dang ky schema + kiem tra compatibility
+        run: |
+          cd serialization
+          python schema_evolution_test.py
+
+      - name: Don dep
+        if: always()
+        run: docker compose down -v

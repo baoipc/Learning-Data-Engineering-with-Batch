@@ -1,0 +1,29 @@
+# Environment / secrets - KHONG BAO GIO commit
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Output tu sinh (CSV log, ket qua benchmark) - khong commit du lieu chay thu
+producer/output/
+spark_jobs/output/
+serialization/output/
+*.log
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/.terraform.lock.hcl
+
+# OS
+.DS_Store

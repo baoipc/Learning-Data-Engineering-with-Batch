@@ -1,0 +1,20 @@
+groups:
+  - name: kafka_alerts
+    rules:
+      - alert: HighConsumerLag
+        expr: kafka_consumergroup_lag > 1000
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Consumer lag cao (group={{ $labels.consumergroup }}, topic={{ $labels.topic }})"
+          description: "Lag hiện tại: {{ $value }} message. Ngưỡng cảnh báo: 1000."
+
+      - alert: NoDataFromKafkaExporter
+        expr: up{job="kafka-exporter"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Không lấy được metric từ kafka-exporter"
+          description: "Kiểm tra container kafka-exporter và kafka có đang chạy không."

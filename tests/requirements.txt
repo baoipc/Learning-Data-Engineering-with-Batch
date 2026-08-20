@@ -1,0 +1,16 @@
+# Cai het vao 1 venv rieng de chay toan bo test suite (khong phu thuoc
+# vao venv cua tung module con nua):
+#   cd tests
+#   python -m venv venv
+#   (Windows)  .\venv\Scripts\Activate.ps1
+#   (Linux)    source venv/bin/activate
+#   pip install -r requirements.txt
+#   pytest -v
+pytest==8.2.0
+pandas>=2.2.2
+numpy>=2.0
+scikit-learn>=1.8.0
+fastapi==0.111.0
+httpx==0.27.0
+fastavro
+faker==24.4.0

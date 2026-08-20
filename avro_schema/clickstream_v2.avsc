@@ -1,0 +1,18 @@
+{
+  "type": "record",
+  "name": "ClickstreamEvent",
+  "namespace": "com.example.streaming",
+  "doc": "Schema phien ban 2 - them field 'referrer' co default value, dung de test schema evolution (Buoc 7). Field moi PHAI co default thi moi dam bao tuong thich nguoc.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "user_id", "type": "string"},
+    {"name": "event_type", "type": "string"},
+    {"name": "page", "type": "string"},
+    {"name": "ip_address", "type": "string"},
+    {"name": "user_agent", "type": "string"},
+    {"name": "event_time", "type": "string"},
+    {"name": "session_id", "type": "string"},
+    {"name": "referrer", "type": ["null", "string"], "default": null,
+     "doc": "Field MOI o v2 - vd trang web nguon dan toi (google.com, facebook.com...)"}
+  ]
+}

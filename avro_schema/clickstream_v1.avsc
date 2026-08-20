@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "ClickstreamEvent",
+  "namespace": "com.example.streaming",
+  "doc": "Schema phien ban 1 - dung cho Buoc 6-7 (JSON vs Avro, Schema Registry)",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "user_id", "type": "string"},
+    {"name": "event_type", "type": "string"},
+    {"name": "page", "type": "string"},
+    {"name": "ip_address", "type": "string"},
+    {"name": "user_agent", "type": "string"},
+    {"name": "event_time", "type": "string"},
+    {"name": "session_id", "type": "string"}
+  ]
+}

@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 10s       # cứ 10 giây lấy metric mới 1 lần
+  evaluation_interval: 10s   # cứ 10 giây kiểm tra alert rule 1 lần
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  - job_name: 'kafka-exporter'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
