@@ -6,7 +6,7 @@
 #   (Linux)    source venv/bin/activate
 #   pip install -r requirements.txt
 #   pytest -v
-pytest==8.2.0
+pytest==9.0.3
 pandas>=2.2.2
 numpy>=2.0
 scikit-learn>=1.8.0
